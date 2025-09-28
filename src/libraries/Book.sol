@@ -11,6 +11,7 @@ import {Tick, TickLibrary} from "./Tick.sol";
 import {OrderId, OrderIdLibrary} from "./OrderId.sol";
 import {TotalClaimableMap} from "./TotalClaimableMap.sol";
 import {TickBitmap} from "./TickBitmap.sol";
+import {console} from "forge-std/console.sol";
 
 library Book {
     using Book for State;
@@ -137,6 +138,7 @@ library Book {
         external
         returns (uint64 canceled, uint64 afterPending)
     {
+        console.log("Book: cancel: ----------------:");
         (, Tick tick, uint40 orderIndex) = orderId.decode();
         Queue storage queue = self.queues[tick];
         uint64 pendingUnit = queue.orders[orderIndex].pending;

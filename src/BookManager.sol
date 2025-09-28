@@ -5,6 +5,7 @@ pragma solidity ^0.8.20;
 
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {SafeCast} from "@openzeppelin/contracts/utils/math/SafeCast.sol";
+import {console} from "forge-std/console.sol";
 
 import {IBookManager} from "./interfaces/IBookManager.sol";
 import {ILocker} from "./interfaces/ILocker.sol";
@@ -238,15 +239,19 @@ contract BookManager is IBookManager, Ownable2Step, ERC721Permit {
         onlyByLocker
         returns (uint256 canceledAmount)
     {
+        console.log("BookManager: cancel: msg.sender:", msg.sender);
         _checkAuthorized(_ownerOf(OrderId.unwrap(params.id)), msg.sender, OrderId.unwrap(params.id));
+
 
         Book.State storage book = _books[params.id.getBookId()];
         BookKey memory key = book.key;
 
         key.hooks.beforeCancel(params, hookData);
 
+        console.log("BookManager: cancel: ----------------:");
         (uint64 canceledUnit, uint64 pendingUnit) = book.cancel(params.id, params.toUnit);
 
+        console.logInt(canceledUnit.toInt256());
         unchecked {
             canceledAmount = uint256(canceledUnit) * key.unitSize;
             if (key.makerPolicy.usesQuote()) {

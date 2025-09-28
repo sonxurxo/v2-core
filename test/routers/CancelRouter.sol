@@ -8,6 +8,7 @@ import {ILocker} from "../../src/interfaces/ILocker.sol";
 import {IBookManager} from "../../src/interfaces/IBookManager.sol";
 import {OrderId, OrderIdLibrary} from "../../src/libraries/OrderId.sol";
 import {Currency, CurrencyLibrary} from "../../src/libraries/Currency.sol";
+import {console} from "forge-std/console.sol";
 
 contract CancelRouter is ILocker {
     using OrderIdLibrary for OrderId;
@@ -20,10 +21,12 @@ contract CancelRouter is ILocker {
     }
 
     function cancel(IBookManager.CancelParams calldata params, bytes calldata hookData) external returns (uint256) {
+        console.log("CancelRouter: cancel: msg.sender:", msg.sender);
         return abi.decode(bookManager.lock(address(this), abi.encode(msg.sender, params, hookData)), (uint256));
     }
 
     function lockAcquired(address, bytes calldata data) external returns (bytes memory returnData) {
+        console.log("CancelRouter: lockAcquired: msg.sender:", msg.sender);
         (address payer, IBookManager.CancelParams memory params, bytes memory hookData) =
             abi.decode(data, (address, IBookManager.CancelParams, bytes));
         uint256 canceledAmount = bookManager.cancel(params, hookData);

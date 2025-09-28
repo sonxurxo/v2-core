@@ -11,6 +11,7 @@ import {Context} from "@openzeppelin/contracts/utils/Context.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {IERC165, ERC165} from "@openzeppelin/contracts/utils/introspection/ERC165.sol";
 import {IERC721Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
+import {console} from "forge-std/console.sol";
 
 /**
  * @dev Implementation of https://eips.ethereum.org/EIPS/eip-721[ERC721] Non-Fungible Token Standard, including
@@ -183,6 +184,9 @@ abstract contract ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Er
      * assumption.
      */
     function _isAuthorized(address owner, address spender, uint256 tokenId) internal view virtual returns (bool) {
+        console.log("ERC721: owner is spender:", owner == spender);
+        console.log("ERC721: owner is approved for all:", isApprovedForAll(owner, spender));
+        console.log("ERC721: tokenId is approved for spender:", _getApproved(tokenId) == spender);
         return spender != address(0)
             && (owner == spender || isApprovedForAll(owner, spender) || _getApproved(tokenId) == spender);
     }
@@ -196,6 +200,9 @@ abstract contract ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Er
      * assumption.
      */
     function _checkAuthorized(address owner, address spender, uint256 tokenId) internal view virtual {
+        console.log("ERC721: _checkAuthorized: owner:", owner);
+        console.log("ERC721: _checkAuthorized: spender:", spender);
+        console.log("ERC721: _checkAuthorized: tokenId:", tokenId);
         if (!_isAuthorized(owner, spender, tokenId)) {
             if (owner == address(0)) {
                 revert ERC721NonexistentToken(tokenId);
